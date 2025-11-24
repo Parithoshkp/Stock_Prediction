@@ -1,0 +1,49 @@
+Stock Market Prediction Project Implementation Plan
+Goal Description
+Create a comprehensive stock market prediction project for the ISML subject. The project will use historical stock data to predict future prices using multiple machine learning algorithms (Linear Regression, Random Forest, and LSTM). It will include data visualization and performance metrics.
+
+User Review Required
+IMPORTANT
+
+I will be using yfinance for data, scikit-learn for traditional ML models, and tensorflow/keras for the LSTM model. Please ensure you have these installed or allow me to create a requirements.txt.
+
+Proposed Changes
+Project Structure
+[NEW] 
+main.py
+The entry point of the application.
+
+[NEW] 
+requirements.txt
+List of dependencies.
+
+Data Layer
+[NEW] 
+utils/data_loader.py
+Functions to download and preprocess stock data.
+
+Models
+[NEW] 
+models/linear_model.py
+Implementation of Linear Regression.
+
+[NEW] 
+models/rf_model.py
+Implementation of Random Forest Regressor.
+
+[NEW] 
+models/lstm_model.py
+Implementation of Long Short-Term Memory (LSTM) network.
+
+Visualization
+[NEW] 
+utils/visualization.py
+Helper functions to plot predictions.
+
+Verification Plan
+Automated Tests
+Run main.py and ensure it downloads data, trains models, and produces a plot.
+Check if requirements.txt is installable.
+Manual Verification
+Inspect the generated plots to see if predictions look reasonable.
+Verify RMSE/MAE scores are printed.

@@ -1,0 +1,64 @@
+"""
+
+
+import yfinance as yf
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+import matplotlib.pyplot as plt
+
+# ------------ PARAMETERS --------------
+TICKER = "AAPL"
+PERIOD = "2y"
+LOOKBACK = 5
+TEST_RATIO = 0.2
+# --------------------------------------
+
+# 1) Download data
+df = yf.download(TICKER, period=PERIOD, progress=False)
+df = df[["Close"]].dropna()
+df.reset_index(inplace=True)
+
+# *** IMPORTANT FIX ***
+prices = df["Close"].values.flatten()   # always 1-D
+
+# 2) Build features (last 5 days → next day)
+X, y = [], []
+for i in range(LOOKBACK, len(prices)):
+    X.append(prices[i-LOOKBACK : i])   
+    y.append(prices[i])
+
+X = np.array(X)
+y = np.array(y)
+
+# 3) Train/test split
+split = int(len(X) * (1 - TEST_RATIO))
+X_train, X_test = X[:split], X[split:]
+y_train, y_test = y[:split], y[split:]
+
+# 4) Train Linear Regression
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 5) Predictions
+preds = model.predict(X_test)
+
+# 6) Metrics (no squared=True used)
+mse = mean_squared_error(y_test, preds)
+rmse = mse ** 0.5
+mae = mean_absolute_error(y_test, preds)
+
+print("\nModel Evaluation:")
+print("RMSE:", rmse)
+print("MAE :", mae)
+
+# 7) Show sample predictions
+test_dates = df["Date"].values[LOOKBACK:][split:]
+print("\nExample predictions:")
+for i in range(min(8, len(y_test))):
+    print(f"{pd.to_datetime(test_dates[i]).date()}  Actual: {y_test[i]:.2f}  Pred: {preds[i]:.2f}")
+
+# 8) Plot
+plt.figure(figsize=(10,5))
+plt.plot

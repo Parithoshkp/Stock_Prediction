@@ -1,0 +1,165 @@
+================================================================================
+STOCK MARKET PREDICTION PROJECT - BEGINNER'S GUIDE
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+This project uses Machine Learning (ML) to predict the future price of a stock
+(like Apple or Reliance) based on its past prices.
+
+Think of it like predicting the weather: if it rained for the last 5 days,
+you might guess it will rain tomorrow. Similarly, if a stock has been going up
+for 5 days, our models try to guess if it will keep going up.
+
+We use three different "brains" (models) to make these guesses:
+1. Linear Regression: Draws a straight line through the data. Simple but fast.
+2. Random Forest: Uses many "decision trees" (like flowcharts) to vote on the price.
+3. LSTM (Long Short-Term Memory): A type of Artificial Neural Network that is
+   very good at remembering patterns over time (like a sequence of prices).
+
+2. PROJECT STRUCTURE (FOLDERS AND FILES)
+--------------------------------------------------------------------------------
+The project is organized into folders to keep things tidy:
+
+- main.py: The "Boss" file. You run this to start the program. It tells everyone
+  else what to do.
+- requirements.txt: A shopping list for Python. It tells your computer which
+  tools (libraries) it needs to install.
+- utils/ (Utilities): Helper tools.
+    - data_loader.py: The "Fetcher". It goes to the internet (Yahoo Finance)
+      and gets the stock prices.
+    - visualization.py: The "Artist". It draws the graphs showing the results.
+- models/ (The Brains):
+    - linear_model.py: The Linear Regression brain.
+    - rf_model.py: The Random Forest brain.
+    - lstm_model.py: The LSTM brain.
+
+3. CODE EXPLANATION (LINE BY LINE)
+--------------------------------------------------------------------------------
+
+A. main.py (The Boss)
+---------------------
+- It asks you for a "Ticker". A Ticker is a short name for a stock (e.g., AAPL for Apple).
+- It calls the "Fetcher" (data_loader) to get 2 years of data.
+- It prepares the data:
+    - "Normalization": Squishing prices between 0 and 1. This helps the LSTM brain learn better.
+    - "Splitting": We hide the last 20% of data from the brains. We train them on the
+      first 80%, and then test them on the hidden 20% to see if they are smart.
+- It trains each model (Linear Regression, Random Forest, LSTM).
+- It calculates "Error":
+    - RMSE (Root Mean Squared Error): How far off are the guesses on average? Lower is better.
+- Finally, it calls the "Artist" (visualization) to draw the graph.
+
+B. utils/data_loader.py (The Fetcher)
+-------------------------------------
+- Uses a library called `yfinance` to download data.
+- `create_sequences`: This is a bit tricky. It turns a list of prices into small chunks.
+  If we want to predict Day 6, we give the model Day 1, 2, 3, 4, 5.
+  This "Lookback" period is set to 60 days in our project.
+
+C. models/lstm_model.py (The Deep Learning Brain)
+-------------------------------------------------
+- Uses `tensorflow` and `keras`.
+- `LSTM` layers: These are the memory cells.
+- `Dropout`: This is like telling the brain to forget some random things while learning.
+  It prevents "overfitting" (memorizing the answers instead of understanding the pattern).
+- `Dense`: The final output layer that gives us the single predicted price.
+
+D. models/linear_model.py (The Simple Brain)
+--------------------------------------------
+- Uses `sklearn` library.
+- `reshape`: Flattens the data. Linear Regression doesn't understand "time sequences"
+  (Day 1, Day 2...). It just sees a big list of numbers. So we turn the 60-day
+  window into one long row of numbers.
+- `fit`: Finds the best mathematical equation (line) that fits the data.
+
+E. models/rf_model.py (The Voting Brain)
+----------------------------------------
+- Uses `RandomForestRegressor`.
+- `n_estimators=100`: This creates 100 separate "Decision Trees".
+- It also flattens the data like Linear Regression.
+- It trains 100 weak models to make one strong model.
+
+4. HOW THE MODELS WORK (THEORY)
+--------------------------------------------------------------------------------
+Here is a simple explanation of what is happening inside the "Brains":
+
+A. Linear Regression (The Straight Line)
+----------------------------------------
+Imagine plotting all the stock prices on a piece of paper. Linear Regression tries
+to draw one straight line that touches as many dots as possible.
+- Pros: Very fast and simple.
+- Cons: Stock markets are crazy and curvy, not straight lines. So this model
+  is usually the least accurate.
+
+B. Random Forest (The Council of Voters)
+----------------------------------------
+Imagine you want to guess the price of a stock. Instead of guessing yourself,
+you ask 100 friends.
+- Each friend looks at a random part of the past data.
+- Each friend makes a guess.
+- You take the AVERAGE of all 100 guesses.
+This is called "Ensemble Learning". Because 100 people are voting, the mistakes
+usually cancel each other out, giving a stable prediction.
+
+C. LSTM (The Time Traveler)
+---------------------------
+LSTM stands for "Long Short-Term Memory". It is a type of Neural Network designed
+specifically for sequences (like sentences in a book, or prices in a timeline).
+- Unlike the other two, it reads the data in order (Day 1 -> Day 2 -> Day 3).
+- It has "Gates" (Forget Gate, Input Gate, Output Gate) inside its brain.
+- These gates decide: "This information is important, keep it" or "This is noise,
+  forget it."
+- This allows it to capture complex patterns over time, making it usually the
+  best model for stock prediction.
+
+5. HOW TO RUN THE PROJECT
+--------------------------------------------------------------------------------
+1. Open your terminal (command prompt).
+2. Make sure you are in the project folder.
+3. Run this command:
+   python main.py
+4. Type the stock name when asked (e.g., RELIANCE.NS).
+5. Wait for the training to finish (LSTM takes a little time).
+6. A window will pop up with the graph!
+
+6. CONCEPTS FOR YOUR EXAM/VIVA
+--------------------------------------------------------------------------------
+- Why LSTM? Because stock prices are "Time Series" data. The order matters.
+  LSTM is designed to remember sequences.
+- Why Normalize? Neural networks work best with small numbers (0 to 1). Large prices
+  (like 2000) can confuse them or make training slow.
+- What is RMSE? It stands for Root Mean Squared Error. It measures the average
+  difference between the predicted price and the actual price.
+  
+  * "What is a good RMSE?" *
+  It depends on the stock price!
+  - If a stock costs $100 and RMSE is 2, your error is 2%. That's good.
+  - If a stock costs $100 and RMSE is 50, your error is 50%. That's bad.
+  - If a stock costs $2000 and RMSE is 20, your error is only 1%. That's excellent!
+  
+  So, always compare RMSE to the actual stock price. Lower is better, but 0 is impossible.
+
+================================================================================
+7. COMMON QUESTIONS
+--------------------------------------------------------------------------------
+Q: Will using 5 years of data (instead of 2) make predictions better?
+A: Usually, YES!
+   - Pros: The LSTM brain loves data. More data means it can learn more patterns
+     (like how the stock behaves in summer vs winter, or during crashes).
+   - Cons: It takes longer to download and train. Also, very old data (from 10
+     years ago) might not be relevant today.
+   - Recommendation: Try changing PERIOD = "2y" to "5y" in main.py and see if 
+     RMSE goes down!
+
+Q: How does it predict the future (next 30 days)?
+A: We use "Recursive Forecasting".
+   1. The model predicts tomorrow's price.
+   2. We pretend that prediction is real and add it to our data.
+   3. We use that new data to predict the day after tomorrow.
+   4. We repeat this 30 times!
+   *Note*: The further into the future we go, the less accurate it becomes.
+
+================================================================================
+END OF GUIDE
+================================================================================
